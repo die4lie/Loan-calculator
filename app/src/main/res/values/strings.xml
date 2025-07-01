@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">test</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="loan_calculator">loan calculator</string>
+    <string name="interest_rate_string">interest rate %</string>
+    <string name="interest_rate">Interest rate</string>
+    <string name="debt">debt</string>
+    <string name="time_in_years">Time in years</string>
+    <string name="effective_interest_rate">Effective interest rate</string>
+    <string name="DebtLabel">Debt</string>
+</resources>

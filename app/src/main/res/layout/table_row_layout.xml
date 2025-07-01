@@ -1,0 +1,52 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/linearLayout_table_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="1dp"
+    android:orientation="horizontal"
+    android:background="@android:color/white">
+
+    <TextView
+        android:id="@+id/periodMonth"
+        style="@style/table_row_item"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:textAlignment="center"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:background="@color/white"
+        android:textColor="@color/black" />
+
+    <TextView
+        android:id="@+id/interest_part"
+        style="@style/table_row_item"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:textAlignment="center"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:background="@color/white"
+        android:textColor="@color/design_default_color_error" />
+
+    <TextView
+        android:id="@+id/principal_part"
+        style="@style/table_row_item"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:textAlignment="center"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:background="@color/white"
+        android:textColor="@color/design_default_color_secondary_variant" />
+
+    <TextView
+        android:id="@+id/balance"
+        style="@style/table_row_item"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:textAlignment="center"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:background="@color/white" />
+
+</LinearLayout>
