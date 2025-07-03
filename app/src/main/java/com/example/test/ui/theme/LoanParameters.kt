@@ -1,14 +1,21 @@
 package com.example.test.ui.theme
 
-data class LoanParameters(
-    var month : String,
-    var monthlyInterest: String,
-    var monthlyPrincipal: String,
-    var balanceAtEndOfMonth: String
-)
-
 data class DebtInitialData (
     var principal: Double,
     var interestRate: Double,
     var timeInYears: Int
+)
+
+data class PeriodData (
+    var month :Int,
+    var monthlyInterest: Double,
+    var monthlyPrincipal: Double,
+    var balanceAtEndOfMonth: Double
+)
+
+data class DebtData (
+    var initialDebtData : DebtInitialData,
+    var effectiveInterestRate: Double,
+    var monthlyPayment: Double,
+    var loanRepaymentTable: ArrayList<PeriodData>
 )

@@ -22,14 +22,15 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.test.ui.theme.DebtInitialData
-import com.example.test.ui.theme.LoanParameters
+import com.example.test.calculator.LoanCalculator
+import com.example.test.ui.theme.DebtData
+import com.example.test.ui.theme.PeriodData
 import com.example.test.ui.theme.TableRowAdapter
 import org.w3c.dom.Text
 
 
 class MonthlyPaymentTab : Fragment() {
-    private lateinit var loanDataModel: InitialLoanDataModel
+    private lateinit var loanDataModel: LoanDataModel
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -48,7 +49,7 @@ class MonthlyPaymentTab : Fragment() {
         val ear = view.findViewById<TextView>(R.id.efectiveRate)
         val io = view.findViewById<View>(R.id.main)
 
-        loanDataModel = ViewModelProvider(requireActivity()).get(InitialLoanDataModel::class.java)
+        loanDataModel = ViewModelProvider(requireActivity()).get(LoanDataModel::class.java)
 
 
 
@@ -64,15 +65,18 @@ class MonthlyPaymentTab : Fragment() {
 
             override fun afterTextChanged(s: Editable?) {
                 if(rate.text.isNotEmpty() && time.text.isNotEmpty() && principal.text.isNotEmpty()){
-                    Log.d("rate got and other are not empty!--->", rate.text.toString())
-                    calculateAndShow(io, principal.text.toString().toDouble(), rate.text.toString().toDouble(), time.text.toString().toInt())
 
-                    // Send  debnt initial data to the other fragment
-                    loanDataModel.loanParameters.value = DebtInitialData(
-                        principal.text.toString().toDouble(),
-                        rate.text.toString().toDouble(),
-                        time.text.toString().toInt()
-                    )
+                    // setup debt data
+                    var calc : LoanCalculator = LoanCalculator()
+                    var debtData: DebtData = calc.getDebtData(principal.text.toString().toDouble(), rate.text.toString().toDouble(), time.text.toString().toInt())
+
+                    // Send  debt initial data to the other fragments
+                    loanDataModel.loanParameters.value  = debtData
+
+                    val monthlyPayText = view.findViewById<TextView>(R.id.MonthlyPayment)
+                    val effectiveRatText = view.findViewById<TextView>(R.id.efectiveRate)
+                    "%.2f".format(debtData.monthlyPayment).also { monthlyPayText.text = it }
+                    "%.3f".format(debtData.effectiveInterestRate).also { effectiveRatText.text = it }
                 }
             }
         }
@@ -108,39 +112,15 @@ class MonthlyPaymentTab : Fragment() {
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         view?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
     }
-
-    private fun calculateAndShow(view: View, principal: Double, interestRate: Double, years: Int) {
-        val monthlyRate = interestRate / 12 / 100
-        val months = years * 12
-        Log.d("interest rate:", interestRate.toString())
-        val emi = if (monthlyRate != 0.0) {
-            (principal * monthlyRate * Math.pow(1.00 + monthlyRate.toDouble(), months.toDouble())) /
-                    (Math.pow(1 + monthlyRate, months.toDouble()) - 1)
-        } else {
-            principal / months
-        }
-        val efectiveRate = (Math.pow((1+(interestRate/100)/12), 12.00) -1)*100
-
-        val filtered_monthly_payment: String = "%.2f".format(emi)
-        val filtered_ear: String = "%.2f".format(efectiveRate)
-
-        val monthly_pay_text = view.findViewById<TextView>(R.id.MonthlyPayment)
-        val ear_text = view.findViewById<TextView>(R.id.efectiveRate)
-
-        monthly_pay_text.text = filtered_monthly_payment.toString()
-        ear_text.text = filtered_ear.toString()
-    }
-
 }
 
 class PaymentsTableTab : Fragment() {
 
     private lateinit var tableRecyclerView : RecyclerView
-    private var payments_list = ArrayList<LoanParameters>()
+    private var payments_list =  ArrayList<PeriodData>()
     private lateinit var tableRowAdapter: TableRowAdapter
-    private lateinit var user : LoanParameters
 
-    private lateinit var loanDataModel: InitialLoanDataModel
+    private lateinit var loanDataModel: LoanDataModel
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -154,11 +134,9 @@ class PaymentsTableTab : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        loanDataModel = ViewModelProvider(requireActivity()).get(InitialLoanDataModel::class.java)
+        loanDataModel = ViewModelProvider(requireActivity()).get(LoanDataModel::class.java)
         // Observe the message that passes initial debt parameters
-        loanDataModel.loanParameters.observe(viewLifecycleOwner) { msg ->
-            //return@observe msg
-            payments_list = getMonthlyPaymentsList(msg.principal, msg.interestRate, msg.timeInYears)
+        loanDataModel.loanParameters.observe(viewLifecycleOwner) { debtData ->
             tableRecyclerView = view.findViewById(R.id.table_recycler_view)
 
             var maxMonthWidth = 0
@@ -176,8 +154,8 @@ class PaymentsTableTab : Fragment() {
                 )
             }
 
-            for (item in payments_list) {
-                tempTextView.text = item.month
+            for (item in debtData.loanRepaymentTable) {
+                tempTextView.text = "%d".format(item.month)
                 tempTextView.measure(
                     View.MeasureSpec.UNSPECIFIED,
                     View.MeasureSpec.UNSPECIFIED
@@ -185,9 +163,9 @@ class PaymentsTableTab : Fragment() {
                 maxMonthWidth = maxOf(maxMonthWidth, tempTextView.measuredWidth)
             }
 
-            for(item in payments_list){
+            for(item in debtData.loanRepaymentTable){
                 // take interest width
-                tempTextView.text = item.monthlyInterest
+                "%.2f".format(item.monthlyInterest).also { tempTextView.text = it }
                 tempTextView.measure(
                     View.MeasureSpec.UNSPECIFIED,
                     View.MeasureSpec.UNSPECIFIED
@@ -195,18 +173,18 @@ class PaymentsTableTab : Fragment() {
                 maxInterestWidth = maxOf(maxInterestWidth, tempTextView.measuredWidth)
             }
 
-            for(item in payments_list){
+            for(item in debtData.loanRepaymentTable){
                 // take interest width
-                tempTextView.text = item.monthlyPrincipal
+                "%.2f".format(item.monthlyPrincipal).also { tempTextView.text = it }
                 tempTextView.measure(
                     View.MeasureSpec.UNSPECIFIED,
                     View.MeasureSpec.UNSPECIFIED
                 )
                 maxPrincipalWidth = maxOf(maxPrincipalWidth, tempTextView.measuredWidth)
             }
-            for(item in payments_list){
+            for(item in debtData.loanRepaymentTable){
                 // take interest width
-                tempTextView.text = item.balanceAtEndOfMonth
+                "%.2f".format(item.balanceAtEndOfMonth).also { tempTextView.text = it }
                 tempTextView.measure(
                     View.MeasureSpec.UNSPECIFIED,
                     View.MeasureSpec.UNSPECIFIED
@@ -222,7 +200,7 @@ class PaymentsTableTab : Fragment() {
             Log.d("maxBalanceWidth--->",maxBalanceWidth.toString())
 
             tableRowAdapter = TableRowAdapter(
-                payments_list,
+                debtData.loanRepaymentTable,
                 view,
                 maxMonthWidth,
                 maxInterestWidth,
@@ -233,56 +211,5 @@ class PaymentsTableTab : Fragment() {
             tableRecyclerView.layoutManager = LinearLayoutManager(view.context)
             tableRecyclerView.adapter = tableRowAdapter
         }
-    }
-
-    private fun getMonthlyPaymentsList(loan: Double, interestRate: Double, years: Int) : ArrayList<LoanParameters>  {
-        val monthlyRate = interestRate / 12 / 100
-        val months = years * 12
-        Log.d("interest rate:", interestRate.toString())
-        val emi = if (monthlyRate != 0.0) {
-            (loan * monthlyRate * Math.pow(1.00 + monthlyRate.toDouble(), months.toDouble())) /
-                    (Math.pow(1 + monthlyRate, months.toDouble()) - 1)
-        } else {
-            loan / months
-        }
-        val efectiveRate = (Math.pow((1+(interestRate/100)/12), 12.00) -1)*100
-
-        val payments_list = ArrayList<LoanParameters>()
-
-        var monthlyInterest :Double = loan*monthlyRate
-        var monthlyInterest_old :Double = 0.00
-
-        var monthlyPrincipal: Double = emi - monthlyInterest
-        var monthlyPrincipal_old: Double = 0.00
-
-        var balanceAtTheEndOfMonth: Double = loan
-        var balanceAtTheEndOfMonth_old: Double = loan
-
-
-        for (i in 0..months) {
-            if(i == 0){
-                payments_list.add(LoanParameters(
-                    "%d".format(i),
-                    "%.2f".format(monthlyInterest),
-                    "%.2f".format(monthlyPrincipal),
-                    "%.2f".format(balanceAtTheEndOfMonth)))
-            } else {
-                // calculate new ones
-                balanceAtTheEndOfMonth = balanceAtTheEndOfMonth_old - monthlyPrincipal_old
-                monthlyInterest = balanceAtTheEndOfMonth*monthlyRate
-                monthlyPrincipal = emi - monthlyInterest
-
-                payments_list.add(LoanParameters(
-                    "%d".format(i),
-                    "%.2f".format(monthlyInterest),
-                    "%.2f".format(monthlyPrincipal),
-                    "%.2f".format(balanceAtTheEndOfMonth)))
-            }
-            balanceAtTheEndOfMonth_old = balanceAtTheEndOfMonth
-            //monthlyInterest_old = monthlyInterest
-            monthlyPrincipal_old = monthlyPrincipal
-
-        }
-        return  payments_list
     }
 }

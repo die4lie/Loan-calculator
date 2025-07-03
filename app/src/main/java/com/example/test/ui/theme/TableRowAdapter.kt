@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.test.R
 import java.lang.Float
 
-class TableRowAdapter(val paymentsList: List<LoanParameters>,
+class TableRowAdapter(val paymentsList: ArrayList<PeriodData>,
                       private val parentView: View,
                       private var  maxWidthMonth : Int,
                       private var maxWidthInterest: Int,
@@ -125,23 +125,28 @@ class TableRowAdapter(val paymentsList: List<LoanParameters>,
         if(position > VIEW_TYPE_HEADER) {
             val paymentDetails = paymentsList[position-1]
 
-            holder.interest_part.text = paymentDetails.monthlyInterest.toString()
+            //holder.interest_part.text = paymentDetails.monthlyInterest.toString()
+            "%.2f".format(paymentDetails.monthlyInterest).also { holder.interest_part.text = it }
             holder.interest_part.setTypeface(null, Typeface.NORMAL)
             holder.interest_part.textSize = row_text_size
             holder.interest_part.width = maxWidthInterest
 
 
-            holder.principal_part.text = paymentDetails.monthlyPrincipal.toString()
+            //holder.principal_part.text = paymentDetails.monthlyPrincipal.toString()
+            "%.2f".format(paymentDetails.monthlyPrincipal).also { holder.principal_part.text = it }
             holder.principal_part.setTypeface(null, Typeface.NORMAL)
             holder.principal_part.textSize = row_text_size
             holder.principal_part.width = maxWidthPrincipal
 
-            holder.balance_part.text = paymentDetails.balanceAtEndOfMonth.toString()
+            //holder.balance_part.text = paymentDetails.balanceAtEndOfMonth.toString()
+            "%.2f".format(paymentDetails.balanceAtEndOfMonth).also { holder.balance_part.text = it }
             holder.balance_part.setTypeface(null, Typeface.NORMAL)
             holder.balance_part.textSize = row_text_size
             holder.balance_part.width = maxBalanceWidth
 
+
             holder.month_part.text = "${position - 1}"
+            "%d".format(position).also { holder.month_part.text = it }
             holder.month_part.textSize = row_text_size
             holder.month_part.setTypeface(null, Typeface.NORMAL)
             holder.month_part.width = maxWidthMonth
