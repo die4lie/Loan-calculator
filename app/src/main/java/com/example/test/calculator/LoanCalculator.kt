@@ -1,19 +1,31 @@
 package com.example.test.calculator
 
+import android.R
 import android.util.Log
 import com.example.test.ui.theme.DebtData
 import com.example.test.ui.theme.DebtInitialData
+import com.example.test.ui.theme.MultipleVariantDebtData
 import com.example.test.ui.theme.PeriodData
 
 class LoanCalculator {
-    private lateinit var debtData: DebtData
+    private lateinit var debtCalculations: MultipleVariantDebtData
 
-    fun getDebtData(loan: Double, interestRate: Double, years: Int) : DebtData {
-        calculateDebtParameters(loan, interestRate, years)
-        return debtData
+    fun getDebtData(loan: Double, interestRate: Double, years: Int) : MultipleVariantDebtData {
+        getDebtVariants(loan, interestRate, years)
+        return debtCalculations
     }
 
-    private fun calculateDebtParameters(loan: Double, interestRate: Double, years: Int)   {
+    private fun getDebtVariants(loan: Double, interestRate: Double, years: Int)   {
+
+        debtCalculations = MultipleVariantDebtData (
+            givenDebtData = calculateDebt(loan, interestRate, years),
+            halfInterestRateDebt = calculateDebt(loan, interestRate*0.5, years), // half interest
+            increasedInterestRateDebt = calculateDebt(loan, interestRate*1.5, years), // 50% increased interest
+        )
+    }
+
+    private  fun calculateDebt(loan: Double, interestRate: Double, years: Int) : DebtData {
+        var debtValues : DebtData
         val monthlyRate = interestRate / 12 / 100
         val months = years * 12
 
@@ -70,10 +82,9 @@ class LoanCalculator {
             balanceAtTheEndOfMonth_old = balanceAtTheEndOfMonth
             //monthlyInterest_old = monthlyInterest
             monthlyPrincipal_old = monthlyPrincipal
-
         }
-        // now init class private debt parameter data class object
-        debtData = DebtData(
+
+        debtValues = DebtData(
             initialDebtData = DebtInitialData(
                 principal = loan,
                 interestRate = interestRate,
@@ -83,5 +94,7 @@ class LoanCalculator {
             monthlyPayment = monthlyPayment,
             loanRepaymentTable = paymentsList,
         )
+
+        return  debtValues
     }
 }

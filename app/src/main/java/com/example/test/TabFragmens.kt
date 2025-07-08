@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.test.calculator.LoanCalculator
 import com.example.test.ui.theme.DebtData
+import com.example.test.ui.theme.MultipleVariantDebtData
 import com.example.test.ui.theme.PeriodData
 import com.example.test.ui.theme.TableRowAdapter
 import org.w3c.dom.Text
@@ -68,15 +69,15 @@ class MonthlyPaymentTab : Fragment() {
 
                     // setup debt data
                     var calc : LoanCalculator = LoanCalculator()
-                    var debtData: DebtData = calc.getDebtData(principal.text.toString().toDouble(), rate.text.toString().toDouble(), time.text.toString().toInt())
+                    var debtData: MultipleVariantDebtData = calc.getDebtData(principal.text.toString().toDouble(), rate.text.toString().toDouble(), time.text.toString().toInt())
 
                     // Send  debt initial data to the other fragments
                     loanDataModel.loanParameters.value  = debtData
 
                     val monthlyPayText = view.findViewById<TextView>(R.id.MonthlyPayment)
                     val effectiveRatText = view.findViewById<TextView>(R.id.efectiveRate)
-                    "%.2f".format(debtData.monthlyPayment).also { monthlyPayText.text = it }
-                    "%.3f".format(debtData.effectiveInterestRate).also { effectiveRatText.text = it }
+                    "%.2f".format(debtData.givenDebtData.monthlyPayment).also { monthlyPayText.text = it }
+                    "%.3f".format(debtData.givenDebtData.effectiveInterestRate).also { effectiveRatText.text = it }
                 }
             }
         }
@@ -154,7 +155,7 @@ class PaymentsTableTab : Fragment() {
                 )
             }
 
-            for (item in debtData.loanRepaymentTable) {
+            for (item in debtData.givenDebtData.loanRepaymentTable) {
                 tempTextView.text = "%d".format(item.month)
                 tempTextView.measure(
                     View.MeasureSpec.UNSPECIFIED,
@@ -163,7 +164,7 @@ class PaymentsTableTab : Fragment() {
                 maxMonthWidth = maxOf(maxMonthWidth, tempTextView.measuredWidth)
             }
 
-            for(item in debtData.loanRepaymentTable){
+            for(item in debtData.givenDebtData.loanRepaymentTable){
                 // take interest width
                 "%.2f".format(item.monthlyInterest).also { tempTextView.text = it }
                 tempTextView.measure(
@@ -173,7 +174,7 @@ class PaymentsTableTab : Fragment() {
                 maxInterestWidth = maxOf(maxInterestWidth, tempTextView.measuredWidth)
             }
 
-            for(item in debtData.loanRepaymentTable){
+            for(item in debtData.givenDebtData.loanRepaymentTable){
                 // take interest width
                 "%.2f".format(item.monthlyPrincipal).also { tempTextView.text = it }
                 tempTextView.measure(
@@ -182,7 +183,7 @@ class PaymentsTableTab : Fragment() {
                 )
                 maxPrincipalWidth = maxOf(maxPrincipalWidth, tempTextView.measuredWidth)
             }
-            for(item in debtData.loanRepaymentTable){
+            for(item in debtData.givenDebtData.loanRepaymentTable){
                 // take interest width
                 "%.2f".format(item.balanceAtEndOfMonth).also { tempTextView.text = it }
                 tempTextView.measure(
@@ -200,7 +201,7 @@ class PaymentsTableTab : Fragment() {
             Log.d("maxBalanceWidth--->",maxBalanceWidth.toString())
 
             tableRowAdapter = TableRowAdapter(
-                debtData.loanRepaymentTable,
+                debtData.givenDebtData.loanRepaymentTable,
                 view,
                 maxMonthWidth,
                 maxInterestWidth,

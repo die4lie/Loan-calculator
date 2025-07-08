@@ -19,3 +19,9 @@ data class DebtData (
     var monthlyPayment: Double,
     var loanRepaymentTable: ArrayList<PeriodData>
 )
+
+data class MultipleVariantDebtData (
+    var givenDebtData: DebtData,
+    var halfInterestRateDebt: DebtData,
+    var increasedInterestRateDebt: DebtData
+)

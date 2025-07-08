@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager2.widget.ViewPager2
 import com.example.test.ui.theme.DebtData
+import com.example.test.ui.theme.MultipleVariantDebtData
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 
@@ -36,5 +37,5 @@ class MainActivity : AppCompatActivity() {
 
 // Shared model that can be trasfered between fragments
 class LoanDataModel : ViewModel() {
-    var loanParameters = MutableLiveData<DebtData>()
+    var loanParameters = MutableLiveData<MultipleVariantDebtData>()
 }
